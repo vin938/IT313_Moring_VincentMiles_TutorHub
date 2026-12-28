@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,7 +21,7 @@ export default function BookingsScreen() {
   const sessionsById = useMemo(() => new Map((sessionsQuery.data ?? []).map((item) => [item.id, item])), [sessionsQuery.data]);
   const items = (bookingsQuery.data ?? []).flatMap((booking) => { const item = sessionsById.get(booking.session_id); return item ? [{ booking, session: item }] : []; });
   function confirmCancel(bookingId: number) { Alert.alert('Cancel this booking?', 'Your seat will be released.', [{ text: 'Keep booking', style: 'cancel' }, { text: 'Cancel booking', style: 'destructive', onPress: () => cancel.mutate(bookingId) }]); }
-  const openSession = (item: TutorSession) => router.push({ pathname: '/session/[id]', params: { id: String(item.id) } });
+  const openSession = useCallback((item: TutorSession) => router.push({ pathname: '/session/[id]', params: { id: String(item.id) } }), []);
   if (bookingsQuery.isLoading || sessionsQuery.isLoading) return <View style={styles.center}><StatusView loading /></View>;
   if (bookingsQuery.isError || sessionsQuery.isError) return <View style={styles.center}><StatusView error onRetry={() => { void bookingsQuery.refetch(); void sessionsQuery.refetch(); }} /></View>;
   return <FlatList data={items} keyExtractor={({ booking }) => String(booking.id)} contentContainerStyle={[styles.list, !items.length && styles.emptyList]} ListHeaderComponent={<View style={styles.header}><Text style={styles.eyebrow}>YOUR LEARNING PLAN</Text><Text style={styles.title}>My Bookings</Text><Text style={styles.copy}>Your upcoming peer tutoring sessions.</Text></View>} renderItem={({ item }) => <View><SessionCard session={item.session} booked onPress={openSession} /><View style={styles.actions}><Text style={styles.topic} numberOfLines={1}>Topic: {item.booking.topic}</Text><Text onPress={() => confirmCancel(item.booking.id)} style={styles.cancel}>Cancel</Text></View></View>} ListEmptyComponent={<Text style={styles.empty}>You haven’t booked a session yet. Browse Sessions to find a tutor.</Text>} refreshControl={<RefreshControl refreshing={bookingsQuery.isRefetching || sessionsQuery.isRefetching} onRefresh={() => { void bookingsQuery.refetch(); void sessionsQuery.refetch(); }} tintColor={colors.teal} />} />;
