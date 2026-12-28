@@ -1,51 +1,75 @@
 ﻿# TutorHub
 
-TutorHub is a mobile app for Villanueva Campus students to find peer tutoring sessions, make bookings, and track their study plans.
+TutorHub helps Villanueva Campus students find peer tutoring, book a session, and manage their study plans.
 
 ## Features
 
-- Search sessions by subject or tutor and filter by category.
+- Search tutors and subjects; combine the search with category filters.
 - View session details and book with student ID and topic validation.
-- Review and cancel bookings.
-- Warn when a booking overlaps another session on the same day.
-- Check in when within 200 meters of the tutoring room and schedule a local reminder.
-- Add a profile photo from the library or camera.
-- Use demo mode for device-local bookings when Supabase is unavailable.
+- See booked sessions, cancel a booking, and track check-in status.
+- Get a conflict warning when the selected session overlaps another booking on the same day.
+- Check in when within 200 meters of the room and schedule or cancel a local reminder.
+- Choose a profile photo from the library or take one with the camera.
+- Explore demo sessions and make device-local bookings without configuring Supabase.
 
-## Stack and structure
+## Screenshots
 
-The app uses Expo SDK 58, React Native, TypeScript, and Expo Router. Zustand with AsyncStorage persists filters and the profile photo URI. TanStack Query loads and refreshes server data. Supabase Auth and Postgres provide accounts and row-level security. Expo ImagePicker, Location, and Notifications support profile photos, nearby check-in, and local reminders. Jest and React Native Testing Library cover the core flows.
+Add four real screenshots from the installed app here: Sessions, Session Details, Booking Form, and Profile. They need to be captured from the running Android app before PIT submission.
 
-Routes under `src/app/` provide Sessions, My Bookings, Profile, session details, and the booking modal. `hasConflict` reports an overlap only when sessions share a day and their time ranges overlap; adjacent sessions are allowed.
+## Tools and what they do
+
+- Expo SDK 58 and React Native provide the cross-platform mobile runtime.
+- Expo Router defines the root stack, signed-in/signed-out guards, tabs, dynamic routes, and modal booking screen.
+- Zustand stores the search filters and profile photo URI. AsyncStorage persists these values between launches.
+- TanStack Query loads sessions and bookings, performs booking mutations, and refreshes related views.
+- Supabase Auth manages accounts. Supabase Postgres stores sessions and bookings; row-level security limits booking rows to their owner.
+- Expo ImagePicker chooses or takes a square profile photo. Expo Location checks the student's distance from the tutoring room. Expo Notifications schedules local session reminders.
+- Jest and React Native Testing Library cover filtering, schedule conflicts, distance calculations, the session card, and the sessions screen.
+- EAS Build creates the Android preview APK and the development and production profiles.
+
+## Navigation and state
+
+`src/app/_layout.tsx` owns the root stack and protects the signed-in tabs and session routes. `src/app/(tabs)/` contains Sessions, My Bookings, and Profile. `/session/[id]` and `/book/[id]` receive only the session `id`; the booking route is shown as a modal. Expo Router typed routes keep navigation parameters checked.
+
+The filter text and category live in the Zustand filter store so the Sessions screen can restore its search after a restart. The profile photo URI lives in a separate persisted Zustand store. TanStack Query owns server sessions and bookings because those values need loading, error, refresh, and mutation states. AuthContext owns the Supabase session and guest mode so the root stack can choose the right screens.
+
+`hasConflict` returns the first already-booked session that shares the day and overlaps the candidate's time range. Sessions that only touch at an endpoint do not conflict. The extra demo mode lets someone browse and try device-local bookings before they have a Supabase account configured.
 
 ## Supabase setup
 
-1. Create a Supabase project and run `supabase/schema.sql` in the SQL editor. It creates the sessions and bookings tables, policies, grants, and sample sessions.
-2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from the project's API settings. Use only the public anon/publishable key; never put a service-role key in the app.
-3. Restart Expo after editing `.env`. Account registration and sign-in use Supabase Auth. Demo mode works without credentials.
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor. It creates sessions and bookings, policies, grants, and eight sample sessions.
+2. Copy `.env.example` to `.env`; set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from your project's API settings. Use only the public anon/publishable key. Never put the service-role key in the app.
+3. Restart Expo after changing `.env`. Without Supabase values, tap **Explore demo sessions**; no demo credentials are needed.
 
-A database read initially failed because the `sessions` table had no API role grant. Adding `GRANT SELECT ON public.sessions TO anon, authenticated` fixed the request; the endpoint then returned the 8 sample sessions. The grants are now included in `supabase/schema.sql` so a fresh setup receives them too.
+A real bug found during development:
 
-The sample session coordinates are illustrative. Replace them with the actual tutoring room coordinates before using location check-in at campus.
+1. **Reproduce:** Open the Sessions screen after adding the sample sessions in Supabase; the list request failed.
+2. **Locate:** The Supabase response said permission was denied for the `sessions` table.
+3. **Explain:** The row-level policy allowed reads, but the API roles also needed a table-level `SELECT` grant.
+4. **Fix:** Grant `SELECT` on `public.sessions` to `anon` and `authenticated`. The grant is now in `supabase/schema.sql`; the sessions endpoint then returned all eight rows.
+
+The sample room coordinates are illustrative. Replace them with the real campus tutoring room coordinates before relying on check-in.
 
 ## Run locally
 
 ```sh
 npm install
+# Windows PowerShell:
+Copy-Item .env.example .env
+# Fill in the two EXPO_PUBLIC_SUPABASE_* values, or leave them blank for demo mode.
 npx expo start
 ```
 
-The EAS development profile uses `expo-dev-client`. Install that build on a device before starting the development client. The preview profile creates an internal Android APK; production is configured for a store build.
+Run the test suite with `npm test` and check TypeScript with `npx tsc --noEmit`.
 
-## Build configuration
+## Builds
 
-Build profiles are in `eas.json`: `development`, `preview`, and `production`. Link the project to an Expo account before running EAS Build. Configure the two public Supabase values in the Expo build environment for builds that need live accounts. Do not commit `.env` or other private credentials.
+Build profiles are in `eas.json`: `development`, internal Android `preview` APK, and `production`. The preview build is available from the [TutorHub EAS build page](https://expo.dev/accounts/wensente/projects/tutorhub-villanueva/builds). Configure the two public Supabase values in the EAS preview environment for live account and booking flows. Do not commit `.env` or private credentials.
 
-## Submission checklist
+## PIT items to finish with the running app
 
-- Capture four screenshots from the running app and add them under `screenshots/`.
-- Test registration, booking, and cancellation with two accounts.
-- Confirm the real campus tutoring room coordinates and check-in behavior.
-- Build and install the preview APK on a phone.
-- Record the required walkthrough using your own face and app screen.
-- Publish the source to the required public GitHub repository.
+- Capture and add four screenshots from the installed Android app.
+- Test registration, booking, and cancellation with two accounts; verify RLS, airplane-mode retry, permission refusal and approval, check-in distance, reminder delivery, and state restoration on a real device.
+- Confirm the actual tutoring room coordinates.
+- Record and edit your own face-and-screen walkthrough (20 minutes maximum) and submit it with the repository and build links.
+- The repository history currently has only the initial project commit and the GitHub starter commit/merge. Continue with genuine commits for real changes; do not invent earlier history.
