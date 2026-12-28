@@ -64,7 +64,7 @@ Run the test suite with `npm test` and check TypeScript with `npx tsc --noEmit`.
 
 ## Builds
 
-Build profiles are in `eas.json`: `development`, internal Android `preview` APK, and `production`. The preview build is available from the [TutorHub EAS build page](https://expo.dev/accounts/wensente/projects/tutorhub-villanueva/builds). Configure the two public Supabase values in the EAS preview environment for live account and booking flows. Do not commit `.env` or private credentials.
+Build profiles are in `eas.json`: `development`, internal Android `preview` APK, and `production`. The current [preview APK](https://expo.dev/artifacts/eas/BPDEoMG79f_24qNqtglp641HxKxszLO6XoeG9qQVRcE.apk) uses Android package `com.moring.tutorhub`; see the [EAS build details](https://expo.dev/accounts/wensente/projects/tutorhub-villanueva/builds/d068cf98-42ed-4cc5-81ab-5c8efeed234f). Configure the two public Supabase values in the EAS preview environment for live account and booking flows. Do not commit `.env` or private credentials.
 
 ## PIT items to finish with the running app
 
