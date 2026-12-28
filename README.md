@@ -72,4 +72,4 @@ Build profiles are in `eas.json`: `development`, internal Android `preview` APK,
 - Test registration, booking, and cancellation with two accounts; verify RLS, airplane-mode retry, permission refusal and approval, check-in distance, reminder delivery, and state restoration on a real device.
 - Confirm the actual tutoring room coordinates.
 - Record and edit your own face-and-screen walkthrough (20 minutes maximum) and submit it with the repository and build links.
-- The repository currently has 7 commits, including the project setup, GitHub starter merge, and later app and documentation fixes. The brief requires at least 25 meaningful commits spread across the stages, so continue committing real work as you complete the remaining stages; do not invent earlier history.
+- The repository history is still short of the brief’s 25 meaningful commit requirement. Continue committing real work as you complete the remaining stages; do not invent earlier history.
